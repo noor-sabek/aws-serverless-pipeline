@@ -1,0 +1,24 @@
+# Configuration for the service requests API.
+#
+# The Deployment consumes this ConfigMap through envFrom, so the
+# values below become environment variables inside the container,
+# which is exactly where app.py reads them from. Changing a value
+# here and reapplying is enough to reconfigure the service, no image
+# rebuild involved.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-requests-api-config
+  labels:
+    app: service-requests-api
+data:
+  # Address and port the HTTP server binds inside the container.
+  # The Service and the probes both point at this port.
+  HOST: "0.0.0.0"
+  PORT: "8080"
+  # A note on storage, because it decides what else this file needs:
+  # with no REQUESTS_TABLE variable set, the API keeps requests in
+  # memory, per pod, which is what makes this deployment runnable on
+  # any cluster with no AWS access at all. To store requests in
+  # DynamoDB instead, add REQUESTS_TABLE here with the table name,
+  # and give the pods credentials through IRSA or a mounted secret.

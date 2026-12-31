@@ -1,0 +1,62 @@
+# The service requests API, running as a small replicated service.
+#
+# Two replicas is the floor here, not a suggestion: the
+# HorizontalPodAutoscaler scales between 2 and 6, and starting at 2
+# means one pod can be lost or restarted without the API going away.
+# Each pod holds its own in memory copy of the requests in this
+# shape of the system, so replicas demonstrate scaling and
+# availability rather than shared state. The README explains when
+# that trade is right and when the DynamoDB backed shape is the one
+# to run.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-requests-api
+  labels:
+    app: service-requests-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: service-requests-api
+  template:
+    metadata:
+      labels:
+        app: service-requests-api
+    spec:
+      containers:
+        - name: api
+          image: service-requests-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          # All configuration arrives from the ConfigMap, so the
+          # same image runs unchanged in every environment.
+          envFrom:
+            - configMapRef:
+                name: service-requests-api-config
+          resources:
+            # Requests are what the scheduler reserves and what the
+            # autoscaler measures CPU usage against. Limits keep one
+            # busy pod from starving its neighbours.
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          # Readiness decides whether traffic is sent to the pod.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          # Liveness decides whether the pod gets restarted.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10

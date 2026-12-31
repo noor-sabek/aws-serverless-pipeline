@@ -1,0 +1,19 @@
+# Stable in cluster address for the API pods.
+#
+# Clients and the Ingress talk to this Service, never to a pod
+# directly. The Service load balances across whichever replicas are
+# passing their readiness probe.
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-requests-api
+  labels:
+    app: service-requests-api
+spec:
+  type: ClusterIP
+  selector:
+    app: service-requests-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,27 @@
+# Scale the API with its CPU load.
+#
+# The floor of 2 matches the Deployment, so the service never scales
+# down to a single point of failure. The ceiling of 6 keeps a small
+# demo system from surprising anyone. CPU is measured against the
+# requests set in the Deployment, which is why those requests are
+# not optional decoration.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: service-requests-api
+  labels:
+    app: service-requests-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: service-requests-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
