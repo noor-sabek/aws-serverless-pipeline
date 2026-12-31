@@ -87,6 +87,14 @@ One honest trade is written into this shape and worth stating plainly: in its de
 
 There is no AWS account involved in developing or verifying this project, by design. DynamoDB and S3 are provided in memory by moto, a library that mocks AWS services, and the handlers run against those mocks exactly as they would run against the real services, because all access goes through boto3 and environment variables.
 
+**Option 1: one command.** The run script sets up the environment, installs the dependencies, runs the full test suite, and then runs the end to end simulation:
+
+```bash
+./run_demo.sh
+```
+
+**Option 2: step by step.** The same steps, run manually:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
