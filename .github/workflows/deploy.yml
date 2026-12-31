@@ -1,0 +1,75 @@
+name: CI and deploy
+
+# Every push runs the test suite against mocked AWS services.
+# Pushes to main also package and deploy the Lambda functions.
+# The packaging steps deliberately follow the pattern of the original
+# 2022 course project: dependencies are installed into a package
+# folder, the folder is zipped, and the AWS CLI pushes the zip to
+# Lambda. The difference is that nothing generated is ever committed
+# back to git, and tests gate the deploy.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests against mocked AWS services
+        run: python -m pytest tests/ -q
+
+      - name: Run the local end to end simulation
+        run: python demo/simulate.py
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Package the API Lambdas
+        run: |
+          mkdir -p build
+          for fn in create_request list_requests get_request; do
+            rm -rf package && mkdir package
+            cp -r src/handlers src/common package/
+            (cd package && zip -qr ../build/$fn.zip .)
+          done
+
+      - name: Package the report Lambda with pandas
+        run: |
+          rm -rf package && mkdir package
+          cp -r src/handlers src/common package/
+          pip install pandas -t package/
+          (cd package && zip -qr ../build/report.zip .)
+
+      - name: Deploy with the AWS CLI
+        env:
+          PREFIX: ${{ vars.PROJECT_PREFIX }}
+        run: |
+          aws lambda update-function-code --function-name "$PREFIX-create-request" --zip-file fileb://build/create_request.zip
+          aws lambda update-function-code --function-name "$PREFIX-list-requests" --zip-file fileb://build/list_requests.zip
+          aws lambda update-function-code --function-name "$PREFIX-get-request" --zip-file fileb://build/get_request.zip
+          aws lambda update-function-code --function-name "$PREFIX-report" --zip-file fileb://build/report.zip
