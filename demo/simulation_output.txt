@@ -1,0 +1,27 @@
+== Creating service requests through the create handler ==
+  [201] Laptop will not boot (it, open)
+  [201] New starter needs accounts (it, open)
+  [201] Meeting room projector is broken (facilities, open)
+  [201] Update emergency contact (hr, open)
+
+== Listing requests through the list handler ==
+  [200] count = 4
+    - Laptop will not boot [it/open]
+    - New starter needs accounts [it/open]
+    - Meeting room projector is broken [facilities/open]
+    - Update emergency contact [hr/open]
+
+== Fetching one request through the get handler ==
+  [200] Laptop will not boot: Blue screen on startup since Monday.
+
+== Running the scheduled report Lambda ==
+  summarized 4 requests
+  wrote s3://service-requests-reports-demo/reports/summary-2026-12-30.csv
+  saved a copy of the report to demo/sample_report.csv
+
+== Report contents ==
+category,status,requests
+facilities,open,1
+hr,open,1
+it,open,2
+
