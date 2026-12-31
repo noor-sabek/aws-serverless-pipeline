@@ -1,0 +1,12 @@
+$ curl -s -X POST localhost:18080/requests -H "Content-Type: application/json" -d "{\"title\": \"Laptop will not boot\", \"category\": \"it\"}"
+{"request_id": "8f01588a1ef54b18ba5f3f8d60e011ae", "title": "Laptop will not boot", "description": "", "category": "it", "status": "open", "created_at": "2026-12-30T23:32:11.896796+00:00"}
+$ curl -s -X POST localhost:18080/requests -d "{\"title\": \"Office door sticks\", \"category\": \"facilities\"}"
+{"request_id": "2c03cf848de94ca8aab4632f4e49ee0c", "title": "Office door sticks", "description": "", "category": "facilities", "status": "open", "created_at": "2026-12-30T23:32:11.908670+00:00"}
+$ curl -s localhost:18080/requests
+{"requests": [{"request_id": "8f01588a1ef54b18ba5f3f8d60e011ae", "title": "Laptop will not boot", "description": "", "category": "it", "status": "open", "created_at": "2026-12-30T23:32:11.896796+00:00"}, {"request_id": "2c03cf848de94ca8aab4632f4e49ee0c", "title": "Office door sticks", "description": "", "category": "facilities", "status": "open", "created_at": "2026-12-30T23:32:11.908670+00:00"}], "count": 2}
+$ curl -s localhost:18080/requests/2c03cf848de94ca8aab4632f4e49ee0c
+{"request_id": "2c03cf848de94ca8aab4632f4e49ee0c", "title": "Office door sticks", "description": "", "category": "facilities", "status": "open", "created_at": "2026-12-30T23:32:11.908670+00:00"}
+$ curl -s localhost:18080/healthz
+{"status": "ok"}
+$ curl -s -o /dev/null -w "%{http_code}" localhost:18080/requests/nope
+404 (unknown id)
