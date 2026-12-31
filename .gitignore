@@ -1,0 +1,25 @@
+# Python noise
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local virtual environment
+.venv/
+venv/
+
+# The mistake from the 2022 course project, made impossible:
+# dependencies were installed into lib/ and committed to git, which
+# added thousands of vendored library files to the repository.
+# Dependencies are installed fresh by the pipeline and never committed.
+lib/
+package/
+
+# Build output: deployment zips are produced by CI, never committed.
+build/
+*.zip
+deployment_package.zip
+
+# Terraform working files and state
+.terraform/
+*.tfstate
+*.tfstate.backup
