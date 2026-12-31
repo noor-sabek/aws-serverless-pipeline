@@ -141,11 +141,11 @@ This section is background on how the pipeline is designed to deploy. It is not 
 
 Credentials for a real deployment would come from GitHub secrets or a CodeBuild role, never from anything stored in this repository.
 
-## An honest note on verification
+## A note on verification
 
-This project has never run on a live AWS account. It was designed that way on purpose: the author closed her AWS account after it produced monthly charges she did not expect, and this project exists to demonstrate engineering skill, not to run a service. Every claim above rests on the local evidence in this repository: the test suite, the simulation transcript, and the sample report. The Terraform configuration and the deploy steps are written to production standard and reviewed, but they are presented as a design that would deploy, not as something that has deployed.
+This project grows out of a real course project that did run on AWS: the author's 2022 final project for the Tsofen "AWS Cloud Tools and Techniques" course, built and deployed on a live AWS account at the time. The code in this repository is a rebuilt and expanded version of that project. The rebuilt code itself has been verified locally: DynamoDB and S3 are mocked in memory with moto, the handlers run against those mocks through the same boto3 code paths they would use against the real services, and the full test suite passes. The author later closed her AWS account after it produced monthly charges for course resources that kept running, so the rebuild was deliberately not redeployed to a live account. The Terraform configuration and the deploy steps are written to production standard, and they describe the deployment the original project ran with, but the rebuilt code has not been redeployed as-is.
 
-The Kubernetes side carries the same honesty. The container application is fully verified locally: unit tested, integration tested over real HTTP, and run standalone. The manifests are parsed, cross checked, and consistent with the code. They have not been applied to a live cluster, and no claim here says otherwise.
+The Kubernetes side is similar. The container application is fully verified locally: unit tested, integration tested over real HTTP, and run standalone. The manifests are parsed, cross checked, and consistent with the code. They have not been applied to a live cluster in this rebuilt version, and no claim here says otherwise.
 
 ## Project layout
 
