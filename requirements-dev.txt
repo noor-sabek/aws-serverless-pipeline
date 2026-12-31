@@ -1,0 +1,6 @@
+# Development and test dependencies: everything in requirements.txt,
+# plus the test runner and moto, the library that mocks DynamoDB and
+# S3 in memory so the suite never touches a real AWS account.
+-r requirements.txt
+pytest>=8.0
+moto[dynamodb,s3]>=5.0

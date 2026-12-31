@@ -1,0 +1,3 @@
+# Dependencies of the report Lambda only, used by the packaging steps
+# and by the Dockerfile.
+pandas>=2.0

@@ -1,0 +1,53 @@
+# CodeBuild build specification.
+#
+# This file mirrors the GitHub Actions workflow step for step, and it
+# is also the direct descendant of the buildspec.yml in the 2022 course
+# project. That file installed requirements into lib, zipped a
+# deployment package, and called update-function-code in post_build.
+# This version keeps the same shape, adds a test phase before anything
+# is packaged, and deploys four functions instead of one.
+# The function name prefix arrives through the PREFIX environment
+# variable configured on the CodeBuild project.
+
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - pip install -r requirements-dev.txt
+
+  pre_build:
+    commands:
+      - echo "Running tests against mocked AWS services..."
+      - python -m pytest tests/ -q
+
+  build:
+    commands:
+      - echo "Packaging Lambda functions..."
+      - mkdir -p build
+      - |
+        for fn in create_request list_requests get_request; do
+          rm -rf package && mkdir package
+          cp -r src/handlers src/common package/
+          (cd package && zip -qr ../build/$fn.zip .)
+        done
+      - rm -rf package && mkdir package
+      - cp -r src/handlers src/common package/
+      - pip install pandas -t package/
+      - (cd package && zip -qr ../build/report.zip .)
+
+  post_build:
+    commands:
+      - echo "Updating Lambda functions..."
+      - aws lambda update-function-code --function-name "$PREFIX-create-request" --zip-file fileb://build/create_request.zip
+      - aws lambda update-function-code --function-name "$PREFIX-list-requests" --zip-file fileb://build/list_requests.zip
+      - aws lambda update-function-code --function-name "$PREFIX-get-request" --zip-file fileb://build/get_request.zip
+      - aws lambda update-function-code --function-name "$PREFIX-report" --zip-file fileb://build/report.zip
+      - echo "DONE"
+
+artifacts:
+  files:
+    - build/*.zip
+  discard-paths: yes
